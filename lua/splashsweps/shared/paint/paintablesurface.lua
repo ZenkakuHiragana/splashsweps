@@ -10,6 +10,9 @@ local Util          = ss.import "splashsweps/shared/util"
 ---@class ss.PaintableSurfaceModule
 local PaintableSurface = ss.module "splashsweps/shared/paint/paintablesurface"
 
+local max = math.max
+local min = math.min
+
 ---A surface to paint, which has a paintable grid in the coordinates converted from the coordinates of the surface by ToGrid.
 ---The coordinates of a surface are the world coordinates, or the local coordinates of the brush model
 ---for a surface of a brush model (PaintableSurface.BrushModelSurfaces).
@@ -136,6 +139,60 @@ function PaintableSurface.BarycentricCoordinates(triangle, x, y, z)
     local u = Geometry.Dot(x, y, z, t.BarycentricDot1X, t.BarycentricDot1Y, t.BarycentricDot1Z) + t.BarycentricAdd1
     local v = Geometry.Dot(x, y, z, t.BarycentricDot2X, t.BarycentricDot2Y, t.BarycentricDot2Z) + t.BarycentricAdd2
     return 1 - u - v, u, v
+end
+
+---Returns the squared distance to an edge of a nondegenerate triangle, including its endpoints.
+---@param x  number
+---@param y  number
+---@param z  number
+---@param ax number
+---@param ay number
+---@param az number
+---@param bx number
+---@param by number
+---@param bz number
+---@return number
+local function DistanceToSegmentSqr(x, y, z, ax, ay, az, bx, by, bz)
+    local ex, ey, ez = bx - ax, by - ay, bz - az
+    local dx, dy, dz = x - ax, y - ay, z - az
+    local t = max(0, min(1, Geometry.Dot(dx, dy, dz, ex, ey, ez) / Geometry.LengthSqr(ex, ey, ez)))
+    return Geometry.LengthSqr(dx - t * ex, dy - t * ey, dz - t * ez)
+end
+
+---Returns the squared distance to a finite displacement triangle and the barycentric coordinates of the plane projection.
+---The coordinates stay unclamped so that mapping a paint does not move an exterior centre onto an edge.
+---@param surf     ss.PaintableSurface The displacement, in the same coordinate system as the query point.
+---@param triangle ss.PaintableSurface.DisplacementTriangle
+---@param x        number
+---@param y        number
+---@param z        number
+---@return number distanceSqr
+---@return number b1
+---@return number b2
+---@return number b3
+function PaintableSurface.DistanceToTriangleSqr(surf, triangle, x, y, z)
+    local b1, b2, b3 = PaintableSurface.BarycentricCoordinates(triangle, x, y, z)
+    local i1, i2, i3 = triangle.VertexIndex1, triangle.VertexIndex2, triangle.VertexIndex3
+    local xs, ys, zs = surf.PositionX, surf.PositionY, surf.PositionZ
+    ---@cast xs -?
+    ---@cast ys -?
+    ---@cast zs -?
+    local ax, ay, az = xs[i1], ys[i1], zs[i1]
+    local bx, by, bz = xs[i2], ys[i2], zs[i2]
+    local cx, cy, cz = xs[i3], ys[i3], zs[i3]
+    local distanceSqr
+    if b1 >= 0 and b2 >= 0 and b3 >= 0 then
+        distanceSqr = Geometry.LengthSqr(
+            x - (ax * b1 + bx * b2 + cx * b3),
+            y - (ay * b1 + by * b2 + cy * b3),
+            z - (az * b1 + bz * b2 + cz * b3))
+    else
+        distanceSqr = min(
+            DistanceToSegmentSqr(x, y, z, ax, ay, az, bx, by, bz),
+            DistanceToSegmentSqr(x, y, z, bx, by, bz, cx, cy, cz),
+            DistanceToSegmentSqr(x, y, z, cx, cy, cz, ax, ay, az))
+    end
+    return distanceSqr, b1, b2, b3
 end
 
 ---Maps a point on a triangle of a displacement onto the flat surface the displacement came from,

@@ -166,8 +166,9 @@ end
 ---@param worldPos        Vector   Position to draw debug overlay in world coordinates.
 local function CheckInk(self, surfaces, probe, probeToSurfaces, worldPos)
     for _, surf in ipairs(surfaces) do
-        for _, p in ipairs(Paint.EnumeratePositions(surf, probe, probeToSurfaces,
-            probe.X - 1, probe.Y - 1, probe.Z - 1, probe.X + 1, probe.Y + 1, probe.Z + 1)) do
+        local p = Paint.GetSurfacePaint(surf, probe, probeToSurfaces,
+            probe.X - 1, probe.Y - 1, probe.Z - 1, probe.X + 1, probe.Y + 1, probe.Z + 1)
+        if p then
             local color = PaintableGrid.Read(surf, p.X, p.Y, p.Z)
             debugoverlay.Box(
                 worldPos, -Util.vector_one, Util.vector_one + vector_up * 72, FrameTime() * 2,
@@ -177,7 +178,6 @@ local function CheckInk(self, surfaces, probe, probeToSurfaces, worldPos)
             else
                 self.LoopSound:Stop()
             end
-            break
         end
     end
 end

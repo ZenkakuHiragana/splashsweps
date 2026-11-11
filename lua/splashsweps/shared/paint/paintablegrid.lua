@@ -127,7 +127,7 @@ end
 
 ---Paint this surface with specified ink type and shape at given position, angle, and size.
 ---@param self  ss.PaintableSurface
----@param paint ss.Paint The paint mapped onto the surface by Paint.EnumeratePositions.
+---@param paint ss.Paint The paint mapped onto the surface by Paint.GetSurfacePaint.
 ---@return integer # Number of painted cells.
 function PaintableGrid.Write(self, paint)
     -- Caches

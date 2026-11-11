@@ -40,7 +40,7 @@ local PaintMaterial = Material "splashsweps/shaders/drawink"
 
 ---Queues a paint onto a surface to draw it into the ink map.
 ---@param surf  ss.PaintableSurface The surface to paint.
----@param paint ss.Paint The paint mapped onto the surface by Paint.EnumeratePositions.
+---@param paint ss.Paint The paint mapped onto the surface by Paint.GetSurfacePaint.
 function InkMap.Push(surf, paint)
     local shape, typeid = paint.Shape, paint.InkType
     if not (InkShape.Shapes[shape] and InkType.Types[typeid]) then return end

@@ -103,7 +103,7 @@ end
 ---Before processing paintings, if the target surface is a displacement,
 ---we have to map the paint to the flat surface where it came from.
 ---
----So this function enumerates the paints mapped onto the flat surface to handle deformed surfaces correctly.
+---For a displacement, the nearest triangle facing the paint maps at most one paint onto the flat surface.
 ---The triangles of a displacement are tested by their normals with Paint.MAX_COS here,
 ---but the other surfaces are not; pass it to SpatialIndex.CollectSurfaces or SpatialIndex.CollectBrushModelSurfaces to test them.
 ---@param surf       ss.PaintableSurface The surface to search.
@@ -115,44 +115,31 @@ end
 ---@param maxX       number
 ---@param maxY       number
 ---@param maxZ       number
----@return ss.Paint[] # The paints ready to be written into the paintable grid of the surface.
-function Paint.EnumeratePositions(surf, paint, inkToWorld, minX, minY, minZ, maxX, maxY, maxZ)
-    if not surf.Triangles then return { paint } end
+---@return ss.Paint? # The paint mapped onto the surface, or nil if no displacement triangle is eligible.
+function Paint.GetSurfacePaint(surf, paint, inkToWorld, minX, minY, minZ, maxX, maxY, maxZ)
+    if not surf.Triangles then return paint end
 
-    local result = {} ---@type ss.Paint[]
     local maxCos = Paint.MAX_COS
     local upX, upY, upZ = inkToWorld[3], inkToWorld[7], inkToWorld[11]
-    -- The score is the sum of the negative barycentric coordinates, which is closer to 0 when the paint is nearer.
-    local nearestScore = -huge
+    local nearestDistanceSqr = huge
     local nearestTriangle = nil ---@type ss.PaintableSurface.DisplacementTriangle?
     local nearestB1, nearestB2, nearestB3 = 0, 0, 0
     local triangles = SpatialIndex.CollectDisplacementTriangles(surf, minX, minY, minZ, maxX, maxY, maxZ)
     for i = 1, #triangles do
         local t = triangles[i]
-        local b1, b2, b3 = PaintableSurface.BarycentricCoordinates(t, paint.X, paint.Y, paint.Z)
-        if b1 > 0 and b2 > 0 and b3 > 0 then
-            if Geometry.Dot(upX, upY, upZ, t.NormalX, t.NormalY, t.NormalZ) > maxCos then
-                result[#result + 1] = MapOntoFlatSurface(surf, t, paint, inkToWorld, b1, b2, b3)
-                nearestScore = huge
-                nearestTriangle = nil
-            end
-        else
-            local score = min(b1, 0) + min(b2, 0) + min(b3, 0)
-            if score > nearestScore then
-                nearestScore = score
+        if Geometry.Dot(upX, upY, upZ, t.NormalX, t.NormalY, t.NormalZ) > maxCos then
+            local distanceSqr, b1, b2, b3 = PaintableSurface.DistanceToTriangleSqr(surf, t, paint.X, paint.Y, paint.Z)
+            if distanceSqr < nearestDistanceSqr then
+                nearestDistanceSqr = distanceSqr
                 nearestTriangle = t
                 nearestB1, nearestB2, nearestB3 = b1, b2, b3
             end
         end
     end
 
-    -- If the paint position is outside, find the nearest triangle roughly and return it.
-    local t = nearestTriangle
-    if t and Geometry.Dot(upX, upY, upZ, t.NormalX, t.NormalY, t.NormalZ) > maxCos then
-        result[#result + 1] = MapOntoFlatSurface(surf, t, paint, inkToWorld, nearestB1, nearestB2, nearestB3)
+    if nearestTriangle then
+        return MapOntoFlatSurface(surf, nearestTriangle, paint, inkToWorld, nearestB1, nearestB2, nearestB3)
     end
-
-    return result
 end
 
 ---Rounds a pose to the integers of network messages.
@@ -230,9 +217,8 @@ end
 local function PaintSurfaces(surfaces, paint, inkToWorld, minX, minY, minZ, maxX, maxY, maxZ)
     for i = 1, #surfaces do
         local surf = surfaces[i]
-        local paints = Paint.EnumeratePositions(surf, paint, inkToWorld, minX, minY, minZ, maxX, maxY, maxZ)
-        for j = 1, #paints do
-            local p = paints[j]
+        local p = Paint.GetSurfacePaint(surf, paint, inkToWorld, minX, minY, minZ, maxX, maxY, maxZ)
+        if p then
             PaintableGrid.Write(surf, p)
             if InkMap then
                 InkMap.Push(surf, p)
