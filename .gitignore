@@ -37,6 +37,7 @@ shaders/fxc/splashsweps/[0-9]*_*.vcs
 # Don't sync AI generated temporary files
 .gemini
 .opencode/work
+.pi/work
 
 # Don't sync custom Neovim config itself
 .nvim.lua
