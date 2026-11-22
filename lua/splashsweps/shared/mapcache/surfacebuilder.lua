@@ -83,7 +83,7 @@ end
 ---@param mbrSizeX  number
 ---@param mbrSizeY  number
 local function SetTransformRelatedValues(surf, mbr, mbrSizeX, mbrSizeY)
-    table.Merge(surf.ToWorld, Geometry.InvertRotationTranslation(mbr))
+    table.Merge(surf.ToGrid, Geometry.InvertRotationTranslation(mbr))
     -- A size of exactly a multiple of the cell can be larger by rounding errors, which should not add a cell.
     surf.PaintableGridWidth  = ceil(mbrSizeX / PaintableGrid.CELL_SIZE - GRID_ROUNDING_TOLERANCE)
     surf.PaintableGridHeight = ceil(mbrSizeY / PaintableGrid.CELL_SIZE - GRID_ROUNDING_TOLERANCE)
