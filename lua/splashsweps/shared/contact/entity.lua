@@ -18,11 +18,12 @@ local CHECK_INTERVAL = 0.1
 local HIT_REACH = 2
 
 ---@class ss.EntityContactState
----@field Collisions     table<Entity, table<ss.IInkFeature, ss.InkContact[]>[]> Server only; the contacts of the collisions since the previous Think.
+---@field Collisions     table<Entity, table<ss.IInkFeature, ss.InkContact[]>[]> Server collisions since the last Think.
 ---@field LastCheckTime? number CurTime() of the previous check, or nil before the first one.
 local state = ss.state("splashsweps/shared/contact/entity", { Collisions = {} })
 
 hook.Add("Think", "SplashSWEPs: Check ink contacts of entities", function()
+    if not InkType.NeedsContactChecks() then return end
     if SERVER then
         for ent, collisions in pairs(state.Collisions) do
             if IsValid(ent) and InkContact.ShouldCheck(ent) then
@@ -61,6 +62,7 @@ end)
 ---@param ent  Entity
 ---@param data Structure.CollisionData
 local function OnPhysicsCollide(ent, data)
+    if not InkType.HasPhysicsCollide() and not InkType.NeedsContactChecks() then return end
     if not InkContact.ShouldCheck(ent) then return end
 
     -- HitNormal points from the entity into what it hits.
@@ -76,6 +78,7 @@ local function OnPhysicsCollide(ent, data)
         end
     end
 
+    if not InkType.NeedsContactChecks() then return end
     state.Collisions[ent] = state.Collisions[ent] or {}
     table.insert(state.Collisions[ent], groups)
 end

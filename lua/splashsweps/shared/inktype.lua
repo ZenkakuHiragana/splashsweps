@@ -43,13 +43,19 @@ local InkType = ss.module "splashsweps/shared/inktype"
 
 ---@class ss.InkTypeModule.State
 ---@field Types             ss.InkType[]           Defined ink types indexed by their internal index.
----@field Features          ss.IInkFeature[]       Modules named by the ink types, each once, in the order of the ink types and then of their `$features`.
+---@field Features          ss.IInkFeature[]       Unique modules in ink type order, then in `$features` order.
+---@field NeedsContactChecks boolean
+---@field HasMove boolean
+---@field HasPhysicsCollide boolean
 ---@field IdentifierToIndex table<string, integer> Conversion table from identifier string to internal index.
 ---@field NumBits           integer                Required bits to transfer an ink type index as an unsigned integer.
 ---@field Received          string[]?              Client only; identifiers the server sent in the order of the indices.
 local state = ss.state("splashsweps/shared/inktype", {
     Types = {},
     Features = {},
+    NeedsContactChecks = false,
+    HasMove = false,
+    HasPhysicsCollide = false,
     IdentifierToIndex = {},
 })
 
@@ -128,14 +134,37 @@ function InkType.Load()
 
     state.NumBits = Util.GetRequiredBits(inktypeCount - 1)
 
+    state.NeedsContactChecks = false
+    state.HasMove = false
+    state.HasPhysicsCollide = false
     table.Empty(state.Features)
     for _, inktype in ipairs(state.Types) do
         for _, feature in ipairs(inktype.Features) do
             if not table.HasValue(state.Features, feature) then
                 state.Features[#state.Features + 1] = feature
+                if feature.Move then state.HasMove = true end
+                if feature.PhysicsCollide then state.HasPhysicsCollide = true end
+                if feature.OnEnter or feature.OnStay or feature.OnExit then
+                    state.NeedsContactChecks = true
+                end
             end
         end
     end
+end
+
+---@return boolean
+function InkType.NeedsContactChecks()
+    return state.NeedsContactChecks
+end
+
+---@return boolean
+function InkType.HasMove()
+    return state.HasMove
+end
+
+---@return boolean
+function InkType.HasPhysicsCollide()
+    return state.HasPhysicsCollide
 end
 
 ---Writes the identifiers of the ink types to the net message.
