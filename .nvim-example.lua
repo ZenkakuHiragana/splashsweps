@@ -343,36 +343,6 @@ local function force_gmod_realm(realm)
     reconcile(bufnr)
 end
 
-local function register_overseer_templates()
-    local registered = vim.g.splashsweps_shader_compile_roots or {}
-    if registered[root_key] then
-        return
-    end
-    local ok, overseer = pcall(require, "overseer")
-    if not ok then
-        return
-    end
-    local cwd = vim.fs.joinpath(root, "shaders", "src")
-    local build_script = vim.fs.joinpath(cwd, "build.ps1")
-    overseer.register_template {
-        name = "ShaderCompile",
-        desc = "Compile the current shader source file",
-        condition = { dir = root },
-        builder = function()
-            local file = vim.api.nvim_buf_get_name(0)
-            return {
-                name = "ShaderCompile",
-                cmd = { "pwsh" },
-                cwd = cwd,
-                args = { "-ExecutionPolicy", "Bypass", "-File", build_script, file },
-                components = { "default" },
-            }
-        end,
-    }
-    registered[root_key] = true
-    vim.g.splashsweps_shader_compile_roots = registered
-end
-
 -- Reload the plugin as well as the exrc: a running LuaLS otherwise keeps its
 -- old plugin code even after the file on disk has changed. Only clients that
 -- exist while this file is being sourced belong to a previous load; stopping
@@ -385,7 +355,6 @@ end
 
 local function setup()
     configure_native()
-    register_overseer_templates()
     ensure_gmod_configs()
     for _, bufnr in ipairs(vim.api.nvim_list_bufs()) do
         reconcile(bufnr)

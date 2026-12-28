@@ -1,0 +1,30 @@
+{
+    "version": "2.0.0",
+    "tasks": [
+        {
+            "label": "Build current shader",
+            "type": "shell",
+            "command": "${workspaceFolder}/shaders/src/build.ps1 -File ${file}",
+            "options": {
+                "cwd": "${workspaceFolder}/shaders/src"
+            },
+            "group": {
+                "kind": "build",
+                "isDefault": true
+            },
+            "problemMatcher": {
+                "owner": "fxc",
+                "fileLocation": ["relative", "${workspaceFolder}/shaders/src"],
+                "pattern": {
+                    "regexp": "^\\s*(\\S+\\.hlsl)\\((\\d+),(\\d+)[-0-9]*\\): (error|warning) (X\\d+): (.*)$",
+                    "file": 1,
+                    "line": 2,
+                    "column": 3,
+                    "severity": 4,
+                    "code": 5,
+                    "message": 6
+                }
+            }
+        }
+    ]
+}

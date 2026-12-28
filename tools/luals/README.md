@@ -8,7 +8,7 @@ Enable `exrc` and use `:trust` for the project file when prompted. To apply conf
 :luafile .nvim.lua
 ```
 
-This restarts the game LuaLS instances so they also reload the plugin. It does not save buffer contents to disk. The existing `ShaderCompile` task template is still registered.
+This restarts the game LuaLS instances so they also reload the plugin. It does not save buffer contents to disk.
 
 ## Client attachment and analysis scope
 
