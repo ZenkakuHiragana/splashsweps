@@ -1,42 +1,38 @@
-# 1. Keep side effects local so readers can follow a change
+# 1. 変更の影響を追えるように副作用を局所化する
 
 - Status: accepted
 - Date: 2026-12-29
 
-## Context
+## 背景
 
-A maintainer working on how a stamp fits a surface should not have to trace
-network messages to find out whether a geometry calculation changes game state.
-Likewise, someone working on the map cache needs to know which step produces
-each part of the cache without searching for writes to shared tables.
+スタンプを面にどう配置するかを検討する人が、幾何計算によってゲームの状態が変わるかどうかを知るために、
+通信処理まで追いかけずに済むようにしたい。
+同様に、マップキャッシュを扱う人は、共有テーブルへの書き込みを探し回らなくても、
+どの処理がキャッシュのどの部分を作るのかを把握できる必要がある。
 
-Large maps put pressure on memory even during construction. Frequent paint
-requests leave little time for temporary allocations. Copying a table at every
-function boundary can make ownership clear at a cost we cannot always afford.
+大きなマップでは、構築の途中でもメモリに余裕がない。塗り要求が頻繁に来ると、一時的なメモリ確保に割ける時間も少ない。
+関数をまたぐたびにテーブルをコピーすれば所有者は明確になるが、そのコストを払えるとは限らない。
 
-## Decision
+## 決定
 
-Make it possible to tell what a function reads and changes from its inputs,
-outputs, and stated purpose. Prefer passing inputs and returning results.
-When a function fills or updates an existing object, pass that object explicitly
-and make clear which parts it changes. For example, a packing function can
-update the supplied rectangles in place and return the scale of the layout.
+関数の入力と出力、明示された目的から、何を読み、何を変更するのかが分かるようにする。
+入力を引数で渡し、結果を戻り値で受け取る形を優先する。
+既存のオブジェクトに値を格納したり更新したりする場合は、そのオブジェクトを明示的に渡し、どの部分を変更するかを明らかにする。
+例えば、矩形を詰め込む関数は、渡された矩形をその場で更新し、配置の縮尺を返せばよい。
 
-Give persistent state one owning module. Other modules ask the owner to change
-it rather than writing directly to shared tables. Keep temporary results local
-to the operation that needs them.
+永続的に保持する状態には、それぞれ一つの所有モジュールを定める。
+他のモジュールは共有テーブルに直接書き込まず、所有者に変更を依頼する。
+一時的な結果は、それを必要とする処理の中だけにとどめる。
 
-Separate calculations from decisions about how to use their results. Computing
-a placement should not also send it over the network. Distinct responsibilities
-need not mean separate passes, copies, or intermediate tables.
+計算と、その結果をどう使うかの判断を分ける。配置を求める処理が、ついでにそれをネットワークで送信してはならない。
+責務を分けるために、走査を分けたり、データをコピーしたり、中間テーブルを作ったりする必要はない。
 
-Look first for work or storage that can be eliminated. When a lower-level
-optimization makes code harder to follow, justify it with measurements and
-keep the complexity local to the operation that benefits.
+まず、省ける処理や、保持せずに済むデータを探す。
+低水準の最適化でコードが読みにくくなるなら、測定結果でその必要性を示し、複雑さを恩恵のある処理に閉じ込める。
 
-## Consequences
+## 結果と代償
 
-Readers can trace data flow and check calculations without understanding
-unrelated state changes. We can still reuse storage and combine work in a
-single traversal. In return, callers must know which arguments may change,
-and maintainers must keep those contracts accurate when optimizing a routine.
+読者は無関係な状態変化を理解しなくても、データの流れをたどり、計算を検証できる。
+記憶領域の再利用や、複数の処理を一度の走査で済ませることも引き続き可能だ。
+その代わり、呼び出し側はどの引数が変更され得るかを把握する必要がある。
+保守する人は、処理を最適化するときにも、その取り決めと実際の動作を一致させておく必要がある。

@@ -1,229 +1,253 @@
-# Agent notes
+# エージェント向けの作業指針
 
-## Language and commits
+## 言語とコミット
 
-- Write project documentation, ADRs, and code comments in English.
-- Follow [Conventional Commits 1.0.0](https://www.conventionalcommits.org/en/v1.0.0/) in English.
-    Use `feat`, `fix`, `refactor`, `perf`, `docs`, `test`, `build`, or `chore`. The scope is optional.
-- When writing a commit message, follow the concise subject with a blank line and a detailed body
-    explaining what changed, why, and any important trade-offs or consequences for maintainers.
+- 開発者向けの文書（このファイル、設計思想、要件、ADR など）は日本語で書く。
+    原則として英語版との二重管理はしない。コードコメントは英語で書く。
+- コミットメッセージは英語で [Conventional Commits 1.0.0](https://www.conventionalcommits.org/en/v1.0.0/) に従う。
+    種別には `feat`、`fix`、`refactor`、`perf`、`docs`、`test`、`build`、`chore` を使う。スコープは任意。
+- 簡潔な件名の後に空行を入れ、何をなぜ変更したか、保守する人にとって重要な代償や影響を本文で詳しく説明する。
 
-## Design decisions
+## 設計判断
 
-Stop and ask the user before making a decision if:
+設計判断の前に、[設計思想](docs/philosophy.md)にある目的と価値観、関係する[要件](docs/requirements.md)、
+該当する承認済みの [ADR](docs/adr/) を読む。各文書の状態を確認し、草案を承認済みの決定として扱わない。
 
-- You would change, abandon, or make an exception to an approved decision, including
-    an ADR or an agreed principle or policy. This includes editing documentation to
-    match the implementation.
-- Your approach to a requested fix would introduce user-visible behavior or a new
-    trade-off, such as additional network traffic, memory use, or a new limit.
-- Several options remain and the goal does not determine which to choose.
+機能の目的、技術的な事実、プロジェクトの価値観と要求に照らして選択肢を比較する。
 
-A broad request such as "fix everything" does not delegate design decisions.
+次の場合は、判断する前に作業を止めてユーザーに確認する。
 
-### Trial: improvements beyond the request
+- ADR や合意済みの原則・方針など、承認済みの決定を変更・撤回する、または例外を設ける場合。
+    実装に合わせて文書を変更する場合も含む。
+- 依頼された修正方法によって、利用者に見える挙動が新たに生じたり、
+    通信量やメモリ使用量の増加、新たな制限などの代償が生じたりする場合。
+- 複数の選択肢が残り、目的だけではどれを選ぶか決まらない場合。
 
-If an improvement is unnecessary to satisfy the request and existing agreements,
-do not implement it or ask just to get approval for it. Still perform necessary
-checks and ask when the conditions above apply. Do not treat the current state as
-evidence of approval.
+「全部直して」のような広範な依頼は、設計判断の委任を意味しない。
 
-## Architecture decision records (ADRs)
+### 試行中：依頼の範囲を超える改善
 
-### Before and after implementation
+依頼と既存の合意を満たすのに不要な改善は実装せず、その承認を得るためだけの質問もしない。
+必要な確認は行い、上記の条件に該当する場合はユーザーに尋ねる。現状を承認の根拠にしない。
 
-- Before implementing a change, read the relevant ADRs in `docs/adr/`. Identify the
-    decisions to preserve and the purpose of the feature that motivated them.
-    For code structure and optimization, see [ADR 0001](docs/adr/0001-keep-effects-local.md).
-- If the implementation and an approved decision cannot both stand, stop. Explain
-    the conflict and why it arises, and ask the user. Do not edit the ADR to resolve it.
-- After implementation, verify that the changed feature both follows the decision
-    and still serves its original purpose.
+## アーキテクチャ決定記録（ADR）
 
-### Writing an ADR
+### 実装の前後
 
-Keep one decision per file in `docs/adr/`. Make the reasoning clear to a future reader.
+- 変更を実装する前に、`docs/adr/` から関係する ADR を読む。守るべき決定と、その決定に至った機能の目的を把握する。
+    コードの構成と最適化は [ADR 0001](docs/adr/0001-keep-effects-local.md)、
+    読みやすさは [ADR 0002](docs/adr/0002-explain-the-problem-and-its-solution.md) を参照する。
+- 実装と承認済みの決定が両立しない場合は作業を止める。何がなぜ両立しないのかを説明し、ユーザーに確認する。
+    解決のために ADR を書き換えてはならない。
+- 実装後は、変更した機能が決定に従い、かつ本来の目的を引き続き果たしていることを確かめる。
 
-- Title: the number and what was decided.
-- `Status` and `Date`: approval status and date.
-- `Context`: the feature's purpose, the values that matter, and why a decision was needed.
-- `Decision`: what was chosen and why.
-- `Consequences`: the benefits and the constraints or costs accepted in return.
+### ADR の書き方
 
-Do not include lists of implementation files, progress reports, or descriptions of
-the current implementation status.
+プロジェクトの価値観、要求、承認済みの決定からは導けない判断がある場合に限り、ADR を書く。
 
-### Approval and changes
+元の議論を知らないエージェントが、当時と同じ根拠で承認された判断にたどり着けるように書く。
 
-- Record a decision as `accepted` only if the user approved it, even when writing
-    the ADR after implementation. Existing code, passing tests, and the agent's
-    interpretation do not constitute approval.
-- Get user approval before implementing a change, withdrawal, or exception to an
-    accepted decision. Record what changes and how in a new ADR.
-- Do not rewrite an accepted ADR. Only when the user approves a replacement may
-    you change the old ADR's `Status` to `superseded` and add a link to its successor
-    there. Leave the rest intact.
+承認を提案する前に、その ADR によって読者が何を判断できるようになるのかを実例で示す。
+採用案と他のもっともらしい案との違いが出る具体例を使う。
+ユーザーが決めていない状況にまで決定の適用範囲が広がっていないことを確かめる。
 
-## Repo shape
+`docs/adr/` に一つの決定につき一つのファイルを置く。将来の読者に判断の根拠が伝わるようにする。
 
-- This is a Garry's Mod addon, not a conventional app/library build. Runtime entrypoint is
-    `lua/autorun/splashsweps_includes.lua`.
-- Module files are loaded by `ss.import "<path under lua/ without .lua>"` at the top of each file that uses them, not by
-    `autorun.lua`. See `lua/splashsweps/shared/import.lua`.
-- `lua/autorun/splashsweps_includes.lua` sends every Lua file under `splashsweps/shared/` and `splashsweps/client/`,
-    including subdirectories, to clients.
+- 表題：番号と、何を決めたか。
+- `Status` と `Date`：承認の状態と日付。
+- 背景：機能の目的、重視する価値観、判断が必要になった理由。
+- 決定：何を選び、なぜそうしたか。
+- 結果と代償：得られる利点と、引き換えに受け入れた制約やコスト。
 
-## High-value paths
+実装ファイルの一覧、進捗報告、現在の実装状況の説明は含めない。
 
-- `lua/weapons/weapon_splashsweps_test.lua` is the fastest in-game smoke-test surface. It defines the spawnable weapon
-    `Inkling base`.
-- The server and each client read the map cache through `CacheBuilder.Load`
-    (`lua/splashsweps/shared/mapcache/cachebuilder.lua`) from their `autorun.lua`, and each machine builds its own
-    `data/splashsweps/<map>.dat` when it is missing or outdated; the server does not send it. Debug map-cache issues
-    against that file.
-- Ink types are loaded by `InkType.Load()` (`lua/splashsweps/shared/inktype.lua`) from ink materials,
-    `materials/splashsweps/inks/**/*.vmt`, not from a separate JSON content directory. Ink shapes are loaded by
-    `InkShape.Load()` from `materials/splashsweps/inkshapes/**/*.vmt`. Only the server enumerates those folders; it
-    sends the list in `PlayerInitialSpawn` (`server/autorun.lua`), and each client loads the listed VMTs it has,
-    defining the same ink types and ink shapes in the same order at `InitPostEntity` and drawing the ones it does not
-    have as errors (`materials/splashsweps/inkerror.vmt`, the `error` texture).
+### 承認と変更
 
-## Runtime and debugging gotchas
+- 実装後に ADR を書く場合でも、ユーザーが承認した決定だけを `accepted` と記録する。
+    既存のコード、テストの合格、エージェントの解釈は承認の根拠にならない。
+- 承認済みの決定を変更・撤回したり、例外を設けたりする場合は、実施する前にユーザーの承認を得る。
+    何をどう変更するかを新しい ADR に記録する。
+- 承認済みの ADR を書き換えてはならない。ユーザーが後継の ADR を承認した場合に限り、
+    旧 ADR の `Status` を `superseded` に変更し、そこに後継へのリンクを追加してよい。他の部分はそのまま残す。
 
-- Large maps are a real stress case. `README.md` explicitly warns that 32-bit GMOD can crash on some large maps; do not
-    treat those reports as ordinary logic regressions until you rule out build/VRAM limits.
-- If paint stops working after map load, check generated cache artifacts before touching gameplay code. Cache rebuild is
-    gated by `MapCache.ReadFile`, which checks `ss.CACHE_VERSION` (`shared/autorun.lua`) and the map revision of the BSP
-    header (`BSP.ReadRevision`) at the head of the file.
-- The client chooses HDR vs LDR lightmap info at runtime in `lua/splashsweps/client/autorun.lua`; lighting or surface
-    mismatches can be cache-selection issues, not shader math bugs.
-- Multiplayer testing has an asset-distribution constraint from `README.md`: all players need the addon assets. Missing
-    materials on one client can look like a code bug.
-- Client readiness is explicit networking state, not just player spawn. `Players.Ready`
-    (`lua/splashsweps/shared/players.lua`) is filled only after the client sends `SplashSWEPs: PlayerInitialSpawn` in
-    `client/autorun.lua` and `server/playerconnection.lua`.
+## リポジトリの構成
 
-## Runtime access via MCP bridge
+- これは Garry's Mod アドオンであり、一般的なアプリ・ライブラリのビルドではない。
+    実行時のエントリポイントは `lua/autorun/splashsweps_includes.lua`。
+- モジュールファイルは、利用する各ファイルの先頭で `ss.import "<path under lua/ without .lua>"` により読み込まれる。
+    `autorun.lua` では読み込まれない。
+    `lua/splashsweps/shared/import.lua` を参照。
+- `lua/autorun/splashsweps_includes.lua` は、`splashsweps/shared/`
+    および `splashsweps/client/` の下にあるすべての Lua ファイル（サブディレクトリを含む）をクライアントに送信する。
 
-- MCP-driven sessions run with the game window unfocused. Frame-rate limiters that apply while unfocused (such as
-    `fps_max_nofocus`) are readable through the `cvar_state_cl` tool of the `gmod` MCP server, but their values are
-    environment-dependent. Do not assume or document a fixed value.
+## 主なファイルと処理の流れ
 
-## Terms
+- `lua/weapons/weapon_splashsweps_test.lua` は、ゲーム内で手早く動作確認するのに最適なファイルだ。
+    スポーン可能な武器 `Inkling base` を定義している。
+- サーバーと各クライアントは、それぞれの `autorun.lua`
+    から `CacheBuilder.Load`（`lua/splashsweps/shared/mapcache/cachebuilder.lua`）を通じてマップキャッシュを読み込む。
+    各マシンは、`data/splashsweps/<map>.dat` が存在しないか古い場合に、それぞれ自分で構築する。
+    サーバーはこれを送信しない。
+    マップキャッシュの問題をデバッグするときは、このファイルを対象にする。
+- インクタイプは `InkType.Load()`（`lua/splashsweps/shared/inktype.lua`）
+    により、インクマテリアル `materials/splashsweps/inks/**/*.vmt` から読み込まれる。
+    別個の JSON コンテンツディレクトリからは読み込まれない。
+    インクシェイプは `InkShape.Load()` により `materials/splashsweps/inkshapes/**/*.vmt` から読み込まれる。
+    これらのフォルダを列挙するのはサーバーだけで、サーバーは `PlayerInitialSpawn`（`server/autorun.lua`）でその一覧を送信する。
+    各クライアントは、一覧にある VMT のうち自分が持っているものを読み込み、`InitPostEntity` で同じインクタイプと同じインクシェイプを同じ順序で定義する。
+    持っていないものは、エラーとして描画する（`materials/splashsweps/inkerror.vmt`、`error` テクスチャ）。
 
-Use these terms in names and comments.
+## 実行時とデバッグ時の注意点
 
-- ink type: a kind of ink, identified by an index over the network.
-- ink material: the VMT under `materials/splashsweps/inks` that defines an ink type.
-- ink mesh material: the material of the meshes that draw the paint on world geometry (`InkMeshMaterial`, `InkMesh`).
-- ink sprp material: the material that draws the paint on a static prop (`StaticPropBuilder`). "Sprp" and "StaticProp"
-    both mean static prop.
-- underlay: the material under the paint that shows through it (`UnderlaySync`).
-- paintable grid: the grid-shaped data the server and the clients use to detect paint (`PaintableGrid`).
-- ink shape texture: the texture of an ink shape VMT (`InkShape.Texture`), whose channel `InkShape.Channel` draws the
-    shape.
-- ink shape mask: the binarized ink shape texture the server and the clients use to update paintable grids
-    (`InkShape.Mask`).
-- ink map: the render target the paints are drawn into; `InkMapSnapshot` is its copy taken before drawing a batch.
-- paint atlas: the atlases of ink material textures and ink shape textures that the paint material (`drawink`) reads
-    when drawing paints into the ink map (`PaintAtlas`).
-- ink detail atlas: the atlas of the detail images of ink materials (`InkDetailAtlas`), with the ink data below them.
-- ink data: texels of the ink detail atlas holding the parameters of ink types, one column per ink type and one texel
-    per parameter slot (`InkData`).
-- face: a face of the BSP in `LUMP_FACES`. A face index is an index to that lump (e.g. `FaceLumpIndex`).
-- surface: a paintable surface in `PaintableSurface.Surfaces`, or a record of `MapCache.Surfaces` built from a face.
-    `PaintableSurface.Surfaces` has the surfaces made from the records in the same order, followed by the sides of the
-    bounding boxes of static props. A surface index is an index to `PaintableSurface.Surfaces`, which is also the index
-    to `MapCache.Surfaces` for the surfaces made from its records.
-- side: a side of the bounding box of a static prop (`PaintableSurface.StaticPropBoxSide`, made from
-    `PaintableSurface.BoxSideTemplate`). It is a surface but not a face.
-- batch: a vertex batch, the vertices written into one `IMesh` (`VertexBatches`), or the paints drawn into the ink map
-    at once. The ink meshes of a BSP model are not a batch (`InkMesh.ModelMeshes`).
-- ink contact: an entity being in contact with ink on a surface (`InkContact`, `ContactState`, `shared/contact/`). Use
-    "contact", not "touch", in names and comments.
+- 大きなマップは、実際の負荷試験になる。
+    `README.md` は、32 ビット版 GMOD が一部の大きなマップでクラッシュしうることを明記している。
+    ビルドや VRAM の上限を除外するまで、こうした報告を通常のロジックの回帰として扱ってはならない。
+- マップ読み込み後に塗りが動かなくなった場合は、ゲームロジックに手を入れる前に、生成済みのキャッシュファイルを確認する。
+    キャッシュの再構築は `MapCache.ReadFile` によって制御されており、
+    同関数はファイル先頭の `ss.CACHE_VERSION`（`shared/autorun.lua`）と、ファイル先頭にある BSP ヘッダーのマップリビジョン（`BSP.ReadRevision`）を確認する。
+- クライアントは、実行時に `lua/splashsweps/client/autorun.lua` で HDR と LDR のライトマップ情報のどちらを使うかを選ぶ。
+    ライティングやサーフェスの不一致は、シェーダーの計算ではなく、キャッシュの選択の問題である場合がある。
+- マルチプレイヤーのテストには、`README.md` に由来するアセット配布上の制約がある。
+    すべてのプレイヤーがアドオンのアセットを必要とする。
+    あるクライアントだけでマテリアルが欠けていると、コードのバグに見えることがある。
+- クライアントの準備完了は、プレイヤーのスポーンではなく、明示的なネットワーク状態である。
+    `Players.Ready`（`lua/splashsweps/shared/players.lua`）
+    は、クライアントが `SplashSWEPs: PlayerInitialSpawn` を送信して初めて更新される
+    （`client/autorun.lua`、`server/playerconnection.lua`）。
 
-## Code conventions that matter here
+## MCP ブリッジ経由での実行
 
-- A module file starts with `local M = ss.module "<its import path>"` and ends with `return M`. Keep state that must
-    survive hot reload in `ss.state("<its import path>", { ... })`. A class-like module is its own metatable
-    (`M.__index = M`, constructor `M.new`, methods `function M:Method()`), as in `client/mapload/rbtree.lua`. Do not
-    copy fields of an imported module into locals when the file is loaded; hot reload replaces them in the module table.
-- Map cache records are defined in `lua/splashsweps/shared/mapcache/mapcache.lua` as binary structures of
-    `BinaryStruct.Define`, listing their fields in file order, created by `MapCache.<Record>.new()`, with the `---@type`
-    of its `new` right above its definition. Every field is written, and the code building the cache sets the length
-    field before each array. An array of no elements is read as nil. Cache files are written and read only through
-    `MapCache.WriteFile`, `MapCache.CompressFile`, and `MapCache.ReadFile`.
-- A type is declared with LuaLS `---@class` and belongs to the file that creates it. A module table is `ss.<M>Module`
-    and its state `ss.<M>Module.State`, where `<M>` is the name the module is imported as, except that the table of a
-    class-like module is its class `ss.<M>` (e.g. `ss.RBTree`). The main type of a module (e.g. `ss.InkType`,
-    `ss.Paint`) and an interface for other addons (`ss.I<Name>`) are `ss.<Name>`; the other types of a module are
-    `ss.<M>.<Name>`. A type without methods is a table literal built in that file (exported as `M.new` only when another
-    file creates it, like `PaintableGrid.new`). Only a type with methods becomes a class-like module. A module that owns
-    state exposes its tables as module fields (e.g. `InkType.Types`) and scalars through getters (e.g.
-    `InkType.GetNumBits()`).
-- Do not give a local variable, a parameter, or a local function the name of a Lua built-in or of the GMOD API, such as
-    a global (`include`), a library (`surface`, `list`, `draw`), or a function of a standard library (`math.floor`,
-    `string.format`), unless it is an alias of that very thing, like `local floor = math.floor`. A local `floor` holding
-    something about a floor, or a local `surface` holding a surface, is not allowed. A name that only contains such a
-    word, like `surfaces`, is fine. The same applies to the shaders: do not give a variable, a parameter, a function, or
-    a macro the name of an HLSL intrinsic function, such as `distance`, `length`, or `step`.
-- The `SplashSWEPs` table holds the module loader and the shared constants assigned in `shared/autorun.lua`. Do not add
-    other state or functions to it.
-- Other addons extend ink types with modules, not with registration functions: an ink material names its ink feature
-    modules (`ss.IInkFeature`) in `$features`, and its `InkDetailUpdate` proxy names its updater module
-    (`ss.IInkDetailUpdater`) by the `updater` key.
-- Prefer designs where one file owns one responsibility. State belongs to the module that writes it, in its `ss.state`;
-    other files read it through that module's fields or getters.
-- Files that only register hooks, net receivers, or console commands, such as `client/render/inkpass.lua` and
-    `shared/contact/player.lua`, are included from the `autorun.lua` of their realm instead of being modules. Do not
-    include files from anywhere else.
-- `ss.state` and the bootstrap blocks of `autorun.lua` are the hot-reload boundary. Do not add per-field `or {}`
-    reinitialization guards.
+- MCP 経由のセッションは、ゲームウィンドウがフォーカスされていない状態で実行される。
+    フォーカスがないときに適用されるフレームレート制限（`fps_max_nofocus` など）は、`gmod` MCP サーバーの `cvar_state_cl` ツールで読み取れるが、その値は環境に依存する。
+    固定値を仮定したり文書化したりしてはならない。
 
-## Verification and tooling
+## 用語
 
-- There is no repo test suite or CI lint/typecheck workflow. `.github/workflows/actions.yml` only uploads a
-    `git archive` zip on pushes to `master`.
-- Use the correct LuaLS realm config for edits, and check through warnings, not only errors. `.luarc.server.json` treats
-    `lua/autorun/client` and `lua/splashsweps/client` as ignored, while `.luarc.client.json` ignores the server
-    equivalents.
-- Run LuaLS checks from the repo root and keep `--check=.` as the workspace when using the repo configs. The relative
-    `workspace.ignoreDir` and `workspace.library` entries in `.luarc.client.json` and `.luarc.server.json` are written
-    for that workspace shape.
-- Gate-style LuaLS commands:
-    `lua-language-server --check=. --configpath=.luarc.client.json --checklevel=Error --check_format=pretty` and
-    `lua-language-server --check=. --configpath=.luarc.server.json --checklevel=Error --check_format=pretty`.
-- For warning review, rerun the same realm command without narrowing to `--checklevel=Error`, then separate real code
-    warnings from environment noise caused by missing generated type libraries.
-- `lua/types/` is gitignored/generated but referenced by both `.luarc.*.json` files as workspace library input.
-    Diagnostics in a clean clone may differ until those types exist.
-- Do not revert or normalize a modified file just because the change looks like generated churn or a temporary value.
-    Revert it only when project rules or the user's request call for it; otherwise leave it alone. These look like churn
-    but are intentional:
-    - The numbered shader names that `shaders/src/build.ps1` writes into `materials/splashsweps/shaders/*.vmt`, such as
-        `splashsweps/2_inkmesh_ps30`, and the `.vcs` files it writes. They are hot-reload targets while GMOD is running.
-    - Sampler bindings in the shader material stubs, such as `$texture7 "shadertest/cubemap"`, which may be shader-input
-        probes.
-    - Radius, ink type, or debug tweaks in `lua/weapons/weapon_splashsweps_test.lua`, which are in-game smoke-test
-        controls.
+名前とコメントでは、次の用語を使う。
 
-## Exact commands worth knowing
+- ink type: ネットワーク上のインデックスで識別される、インクの種類。
+- ink material: インクタイプを定義する、`materials/splashsweps/inks` 配下の VMT。
+- ink mesh material: ワールドのジオメトリ上に塗りを描くメッシュのマテリアル（`InkMeshMaterial`、`InkMesh`）。
+- ink sprp material: スタティックプロップ上に塗りを描くマテリアル（`StaticPropBuilder`）。
+    「Sprp」と「StaticProp」はどちらもスタティックプロップを意味する。
+- underlay: 塗りの下にあり、塗りを通して見えるマテリアル（`UnderlaySync`）。
+- paintable grid: サーバーとクライアントが塗りを検出するために使う、グリッド状のデータ（`PaintableGrid`）。
+- ink shape texture: インクシェイプ VMT のテクスチャ（`InkShape.Texture`）。
+    そのチャンネル `InkShape.Channel` がシェイプを描く。
+- ink shape mask: サーバーとクライアントが paintable grid を更新するために使う、二値化したインクシェイプのテクスチャ（`InkShape.Mask`）。
+- ink map: 塗りが描画されるレンダーターゲット。
+    `InkMapSnapshot` は、バッチを描画する前に取られるそのコピーである。
+- paint atlas: 塗りマテリアル（`drawink`）が、塗りをインクマップに描くときに読み取る、インクマテリアルのテクスチャとインクシェイプのテクスチャのアトラス（`PaintAtlas`）。
+- ink detail atlas: インクマテリアルのディテール画像のアトラス（`InkDetailAtlas`）。
+    その下にインクデータがある。
+- ink data: インクディテールアトラス内のテクセル。
+    インクタイプのパラメータを保持し、インクタイプごとに 1 列、パラメータスロットごとに 1 テクセルを使う（`InkData`）。
+- face: `LUMP_FACES` にある BSP の面。
+    face index は、その lump へのインデックスである（例: `FaceLumpIndex`）。
+- surface: `PaintableSurface.Surfaces` にある塗れるサーフェス、または face から作られた `MapCache.Surfaces` のレコード。
+    `PaintableSurface.Surfaces` には、レコードから作られたサーフェスが同じ順序で入っており、その後にスタティックプロップのバウンディングボックスの側面が続く。
+    surface index は `PaintableSurface.Surfaces` へのインデックスであり、そのレコードから作られたサーフェスについては `MapCache.Surfaces` へのインデックスでもある。
+- side: スタティックプロップのバウンディングボックスの一つの側面（`PaintableSurface.StaticPropBoxSide`。
+    `PaintableSurface.BoxSideTemplate` から作られる）。
+    サーフェスではあるが、face ではない。
+- batch: 1 つの `IMesh`（`VertexBatches`）に書き込まれる頂点のまとまり、または一度にインクマップへ描かれる塗りのまとまり。
+    BSP モデルのインクメッシュはバッチではない（`InkMesh.ModelMeshes`）。
+- ink contact: エンティティがサーフェス上のインクと接触している状態（`InkContact`、`ContactState`、`shared/contact/`）。
+    名前とコメントでは "touch" ではなく "contact" を使う。
 
-- Compile shaders with the repo's wrapper from `shaders/src`, as it looks up the given files in the current directory:
+## コード規約
+
+- モジュールファイルは `local M = ss.module "<its import path>"` で始まり、`return M` で終わる。
+    ホットリロードを越えて保持すべき状態は `ss.state("<its import path>", { ... })` に置く。
+    クラス型のモジュールは自分自身をメタテーブルとする（`M.__index = M`、コンストラクタ `M.new`、メソッド `function M:Method()`）。
+    例は `client/mapload/rbtree.lua`。
+    ファイル読み込み時に、インポートしたモジュールのフィールドをローカル変数へコピーしてはならない。
+    ホットリロードはモジュールテーブルのフィールドを差し替えるため。
+- マップキャッシュのレコードは `lua/splashsweps/shared/mapcache/mapcache.lua` で定義する。
+    `BinaryStruct.Define` によるバイナリ構造体であり、フィールドはファイル内の順序で列挙する。
+    `MapCache.<Record>.new()` で作成し、その `new` の `---@type` はその定義の直前に置く。
+    すべてのフィールドを書き込み、キャッシュを構築するコードは、各配列の前に長さフィールドを設定する。
+    要素が 0 個の配列は nil として読み込まれる。
+    キャッシュファイルは `MapCache.WriteFile`、`MapCache.CompressFile`、`MapCache.ReadFile` を通してのみ書き込み・読み込みを行う。
+- 型は LuaLS の `---@class` で宣言し、それを作成するファイルに属する。
+    モジュールテーブルは `ss.<M>Module`、その状態は `ss.<M>Module.State` とする。
+    ここで `<M>` はそのモジュールがインポートされる名前である。
+    ただしクラス型のモジュールのテーブルは、そのクラス `ss.<M>` である（例: `ss.RBTree`）。
+    モジュールの主要な型（例: `ss.InkType`、`ss.Paint`）と、他のアドオン向けのインターフェース（`ss.I<Name>`）は `ss.<Name>` とする。
+    モジュールのそれ以外の型は `ss.<M>.<Name>` とする。
+    メソッドを持たない型は、そのファイル内で作るテーブルリテラルである（別のファイルが作る場合に限り `M.new` として公開する。
+    例: `PaintableGrid.new`）。
+    メソッドを持つ型だけがクラス型のモジュールになる。
+    状態を持つモジュールは、そのテーブルをモジュールのフィールドとして公開し（例: `InkType.Types`）、スカラー値はゲッターで公開する（例: `InkType.GetNumBits()`）。
+- ローカル変数、引数、ローカル関数に、Lua の組み込み要素や GMOD API と同じ名前を付けてはならない。
+    例としては、グローバル（`include`）、ライブラリ（`surface`、`list`、`draw`）、標準ライブラリの関数（`math.floor`、`string.format`）がある。
+    ただし `local floor = math.floor` のように、まさにその対象の別名である場合は除く。
+    床に関する値を持つローカル `floor`、サーフェスを保持するローカル `surface` は認められない。
+    `surfaces` のように、そうした語を含むだけの名前は問題ない。
+    シェーダーにも同じことが当てはまる。
+    変数、引数、関数、マクロに、`distance`、`length`、`step` などの HLSL 組み込み関数の名前を付けてはならない。
+- `SplashSWEPs` テーブルは、モジュールローダーと、`shared/autorun.lua` で代入される共有定数を保持する。
+    それ以外の状態や関数を追加してはならない。
+- 他のアドオンは、登録関数ではなくモジュールによってインクタイプを拡張する。
+    インクマテリアルは、インク機能モジュール（`ss.IInkFeature`）を `$features` に指定する。
+    その `InkDetailUpdate` プロキシは、アップデータモジュール（`ss.IInkDetailUpdater`）を `updater` キーで指定する。
+- 1 つのファイルが 1 つの責務を持つ設計を優先する。
+    状態は、それを書き込むモジュールの `ss.state` に置く。
+    他のファイルは、そのモジュールのフィールドやゲッターを通して読む。
+- フック、ネットレシーバー、コンソールコマンドを登録するだけのファイル
+    （例: `client/render/inkpass.lua`、`shared/contact/player.lua`）は、モジュールにせず、それぞれの realm の `autorun.lua` から読み込む。
+    他の場所から include してはならない。
+- `ss.state` と `autorun.lua` のブートストラップブロックは、ホットリロードの境界である。
+    フィールドごとの `or {}` による再初期化ガードを追加してはならない。
+
+## 検証とツール
+
+- リポジトリにテストスイートや CI の lint・型チェックのワークフローはない。
+    `.github/workflows/actions.yml` は、`master` への push 時に `git archive` の zip をアップロードするだけである。
+- 編集時には正しい LuaLS の realm 設定を使い、エラーだけでなく警告も確認する。
+    `.luarc.server.json` は `lua/autorun/client` と `lua/splashsweps/client` を
+    無視対象として扱い、`.luarc.client.json` は対応するサーバー側のパスを無視する。
+- LuaLS のチェックはリポジトリのルートから実行し、リポジトリの設定を使う場合は `--check=.` をワークスペースとして維持する。
+    `.luarc.client.json` と `.luarc.server.json`
+    の相対的な `workspace.ignoreDir` と `workspace.library` の項目は、そのワークスペースの形を前提に書かれている。
+- ゲートとして使う LuaLS コマンド:
+    `lua-language-server --check=. --configpath=.luarc.client.json --checklevel=Error --check_format=pretty` および
+    `lua-language-server --check=. --configpath=.luarc.server.json --checklevel=Error --check_format=pretty`。
+- 警告を確認するときは、同じ realm のコマンドを `--checklevel=Error` で絞り込まずに再実行する。
+    その後、生成された型ライブラリがないことによる環境起因のノイズを、実際のコード警告から区別する。
+- `lua/types/` は gitignore されている生成物だが、両方の `.luarc.*.json` からワークスペースライブラリの入力として参照されている。
+    型が存在するまで、クリーンなクローンでは診断結果が異なる場合がある。
+- 変更されたファイルが、自動生成による機械的な差分や一時的な値に見えるからといって、元に戻したり正規化したりしてはならない。
+    プロジェクトのルールやユーザーの依頼が求める場合にのみ戻す。
+    それ以外はそのままにする。
+    次のものは、機械的な差分に見えても意図されたものである。
+    - `shaders/src/build.ps1` が `materials/splashsweps/shaders/*.vmt` に書き込む、
+        番号付きのシェーダー名（例: `splashsweps/2_inkmesh_ps30`）と、それが書き出す `.vcs` ファイル。
+        GMOD の実行中にホットリロードの対象となるためである。
+    - シェーダーマテリアルのスタブにあるサンプラーのバインディング（例: `$texture7 "shadertest/cubemap"`）。
+        シェーダー入力のプローブである場合がある。
+    - `lua/weapons/weapon_splashsweps_test.lua` の半径、インクタイプ、デバッグの調整。
+        ゲーム内スモークテストの操作部である。
+
+## シェーダーのビルドとホットリロード
+
+- シェーダーのコンパイルには、リポジトリのラッパーを `shaders/src` から実行する。
+    ラッパーが指定ファイルをカレントディレクトリから探すためだ。実行例:
     `pwsh -ExecutionPolicy Bypass -File build.ps1 debug_vs30.hlsl`
-- `shaders/src/build.ps1` compiles only the given shader files, in the given order
-    (for example `build.ps1 inkmesh_vs30.hlsl inkmesh_ps30.hlsl`), rewrites every `materials/splashsweps/shaders/*.vmt`
-    whose `$vertexshader` or `$pixshader` refers to a built shader, writes `shaders/fxc/splashsweps/*.vcs`,
-    and bumps `.vscode/refresh_count_{vs,ps}.txt` for hot reload when GMOD is running.
-    It does not build the other stage; build both when the data passed from the vertex shader to the pixel shader
-    changes.
-- GMOD loads a shader file into memory only the first time that shader name is read.
-    `build.ps1` hot reload works for material stubs because it writes new numbered shader names
-    into every VMT that refers to the shader.
-    Materials created through `CreateMaterial` do not get that VMT rewrite automatically;
-    after compiling, update those live `IMaterial`s with
-    `SetString("$vertexshader", "splashsweps/<numbered>_..._vs30")`,
-    `SetString("$pixshader", "splashsweps/<numbered>_..._ps30")`, then `Recompute()`.
-- Do not run multiple `shaders/src/build.ps1` shader compiles in parallel;
-    the wrapper uses shared intermediate/output paths and can race with itself.
-    List several shader files in one invocation instead; it compiles them in order.
+- `shaders/src/build.ps1` は、与えられたシェーダーファイルだけを、与えられた順序でコンパイルする
+    （例: `build.ps1 inkmesh_vs30.hlsl inkmesh_ps30.hlsl`）。
+    `$vertexshader` または `$pixshader` がビルドされたシェーダーを
+    参照するすべての `materials/splashsweps/shaders/*.vmt` を書き換え、`shaders/fxc/splashsweps/*.vcs` を書き出し、
+    GMOD の実行中にホットリロードするため `.vscode/refresh_count_{vs,ps}.txt` を増やす。
+    もう一方のステージはビルドしない。
+    頂点シェーダーからピクセルシェーダーに渡されるデータが変わったときは、両方をビルドする。
+- GMOD がシェーダーファイルをメモリに読み込むのは、そのシェーダー名が初めて読まれたときだけである。
+    `build.ps1` のホットリロードがスタブマテリアルに対して機能するのは、そのシェーダーを参照するすべての VMT に、新しい番号付きシェーダー名を書き込むからである。
+    `CreateMaterial` で作られたマテリアルには、この VMT の書き換えは自動では行われない。
+    コンパイル後は、稼働中の `IMaterial` を
+    `SetString("$vertexshader", "splashsweps/<numbered>_..._vs30")`、
+    `SetString("$pixshader", "splashsweps/<numbered>_..._ps30")` で更新し、その後 `Recompute()` を呼ぶ。
+- `shaders/src/build.ps1` のシェーダーコンパイルを並列に実行してはならない。
+    ラッパーは共有の中間・出力パスを使うため、自分自身と競合しうる。
+    複数のシェーダーファイルは、1 回の呼び出しにまとめて渡す。
+    その場合は与えられた順にコンパイルされる。
